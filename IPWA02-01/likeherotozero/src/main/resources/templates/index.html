@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="de">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Like Hero To Zero - CO₂-Daten</title>
+    <link rel="stylesheet" th:href="@{/style.css}">
+</head>
+
+<body>
+
+<nav class="navbar">
+    <div class="container">
+        <a class="navbar-brand" href="/">
+            🌍 Like Hero To Zero
+        </a>
+
+        <a class="btn-outline-light" href="/admin">
+            Wissenschaftler-Login
+        </a>
+    </div>
+</nav>
+
+<div class="container">
+
+    <div class="card">
+
+        <h2>Aktueller CO₂-Ausstoß nach Land</h2>
+
+        <p>
+            Wählen Sie ein Land aus, um den
+            jüngsten verfügbaren Emissionsdatensatz abzurufen.
+        </p>
+
+        <form method="get" action="/">
+
+            <label for="country">
+                Land auswählen
+            </label>
+
+            <select id="country"
+                    name="country"
+                    required>
+
+                <option value="">
+                    Bitte Land auswählen
+                </option>
+
+                <option th:each="countryName : ${countries}"
+                        th:value="${countryName}"
+                        th:text="${countryName}"
+                        th:selected="${countryName == selectedCountry}">
+                </option>
+
+            </select>
+
+            <button type="submit">
+                Daten abrufen
+            </button>
+
+        </form>
+
+        <div th:if="${latestRecord != null}"
+             class="alert-info">
+
+            <h3 th:text="${latestRecord.countryName}">
+                Österreich
+            </h3>
+
+            <h2 th:text="${#numbers.formatDecimal(
+                latestRecord.co2Kt, 1, 'POINT', 2, 'COMMA')} + ' kt'">
+                58.500 kt
+            </h2>
+
+            <p>
+                Aktuellster erfasster Wert:
+                <strong th:text="${latestRecord.year}">
+                    2023
+                </strong>
+            </p>
+
+        </div>
+
+        <div th:if="${selectedCountry != null
+                     and latestRecord == null}"
+             class="alert-warning">
+
+            Für dieses Land sind keine Emissionsdaten vorhanden.
+
+        </div>
+
+    </div>
+
+</div>
+
+</body>
+</html>

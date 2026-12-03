@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="de">
+<head>
+    <meta charset="UTF-8">
+    <title>Admin - Like Hero To Zero</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body class="bg-light">
+
+<nav class="navbar navbar-dark bg-dark mb-4">
+    <div class="container">
+        <a class="navbar-brand" href="/">
+            🌍 Like Hero To Zero (Admin)
+        </a>
+
+        <form th:action="@{/logout}" method="post">
+            <button class="btn btn-outline-light btn-sm" type="submit">
+                Abmelden
+            </button>
+        </form>
+    </div>
+</nav>
+
+<div class="container">
+
+    <!-- Neuen Datensatz erfassen -->
+    <div class="card shadow-sm p-4 mb-4">
+        <h4>Neuen CO₂-Datensatz erfassen</h4>
+
+        <form th:action="@{/admin/save}"
+              th:object="${newRecord}"
+              method="post"
+              class="row g-3">
+
+            <div class="col-md-4">
+                <label class="form-label">Land</label>
+                <input type="text"
+                       th:field="*{countryName}"
+                       class="form-control"
+                       placeholder="z. B. Deutschland"
+                       required>
+            </div>
+
+            <div class="col-md-3">
+                <label class="form-label">Jahr</label>
+                <input type="number"
+                       th:field="*{year}"
+                       class="form-control"
+                       min="1900"
+                       max="2100"
+                       required>
+            </div>
+
+            <div class="col-md-3">
+                <label class="form-label">CO₂-Ausstoß (in kt)</label>
+                <input type="number"
+                       step="0.01"
+                       min="0"
+                       th:field="*{co2Kt}"
+                       class="form-control"
+                       placeholder="650000.00"
+                       required>
+            </div>
+
+            <div class="col-md-2 d-flex align-items-end">
+                <button type="submit" class="btn btn-primary w-100">
+                    Speichern
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Bestehenden Datensatz bearbeiten -->
+    <div class="card shadow-sm p-4 mb-4"
+         th:if="${editRecord != null}">
+
+        <h4>CO₂-Datensatz bearbeiten</h4>
+
+        <form th:action="@{/admin/update}"
+              th:object="${editRecord}"
+              method="post"
+              class="row g-3">
+
+            <input type="hidden" th:field="*{id}">
+
+            <div class="col-md-4">
+                <label class="form-label">Land</label>
+                <input type="text"
+                       th:field="*{countryName}"
+                       class="form-control"
+                       required>
+            </div>
+
+            <div class="col-md-3">
+                <label class="form-label">Jahr</label>
+                <input type="number"
+                       th:field="*{year}"
+                       class="form-control"
+                       min="1900"
+                       max="2100"
+                       required>
+            </div>
+
+            <div class="col-md-3">
+                <label class="form-label">CO₂-Ausstoß (in kt)</label>
+                <input type="number"
+                       step="0.01"
+                       min="0"
+                       th:field="*{co2Kt}"
+                       class="form-control"
+                       required>
+            </div>
+
+            <div class="col-md-2 d-flex align-items-end">
+                <button type="submit" class="btn btn-primary w-100">
+                    Änderungen speichern
+                </button>
+            </div>
+        </form>
+
+        <p>
+            <a href="/admin">Bearbeitung abbrechen</a>
+        </p>
+    </div>
+
+    <!-- Vorhandene Datensätze -->
+    <div class="card shadow-sm p-4">
+        <h4>Vorhandene Datensätze verwalten</h4>
+
+        <table class="table table-striped mt-3">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Land</th>
+                    <th>Jahr</th>
+                    <th>CO₂ (kt)</th>
+                    <th>Aktionen</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                <tr th:each="rec : ${records}">
+                    <td th:text="${rec.id}">1</td>
+                    <td th:text="${rec.countryName}">Deutschland</td>
+                    <td th:text="${rec.year}">2023</td>
+                    <td th:text="${rec.co2Kt}">596000</td>
+
+                    <td>
+                        <a th:href="@{/admin/edit/{id}(id=${rec.id})}"
+                           class="btn btn-primary btn-sm">
+                            Bearbeiten
+                        </a>
+
+                        <form th:action="@{/admin/delete/{id}(id=${rec.id})}"
+                              method="post"
+                              style="display:inline">
+
+                            <button type="submit"
+                                    class="btn btn-danger btn-sm"
+        onclick="return confirm('Möchten Sie diesen Datensatz wirklich löschen?');">
+                                Löschen
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+</div>
+</body>
+</html>
